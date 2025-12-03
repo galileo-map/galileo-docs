@@ -1,0 +1,41 @@
+<div id="version-selector-container">
+    <label for="version-selector">Version: </label>
+    <select id="version-selector" onchange="switchVersion(this.value)">
+        <option value="0.3" selected>0.3 (latest)</option>
+        <option value="nightly">nightly</option>
+    </select>
+</div>
+
+<script>
+    function switchVersion(version) {
+        const currentPath = window.location.pathname;
+        const currentHash = window.location.hash;
+        
+        // Extract the page path after the version directory
+        const pathParts = currentPath.split('/');
+        const docsIndex = pathParts.indexOf('docs');
+        
+        if (docsIndex >= 0 && pathParts.length > docsIndex + 1) {
+            // Remove current version from path
+            const pagePath = pathParts.slice(docsIndex + 2).join('/') || 'index.html';
+            // Construct new path with selected version
+            const newPath = pathParts.slice(0, docsIndex + 1).join('/') + '/' + version + '/' + pagePath;
+            window.location.href = newPath + currentHash;
+        } else {
+            // Fallback: just go to the version root
+            window.location.href = '../' + version + '/index.html';
+        }
+    }
+
+    // Auto-select the current version based on URL
+    window.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const selector = document.getElementById('version-selector');
+        
+        if (currentPath.includes('/nightly/')) {
+            selector.value = 'nightly';
+        } else if (currentPath.includes('/0.3/')) {
+            selector.value = '0.3';
+        }
+    });
+</script>

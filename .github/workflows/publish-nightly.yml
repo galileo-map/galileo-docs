@@ -1,0 +1,54 @@
+name: Publish Nightly Documentation
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # Allow manual triggering
+
+permissions:
+  contents: read
+
+jobs:
+  publish-nightly:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout galileo-docs repository
+        uses: actions/checkout@v4
+        with:
+          path: galileo-docs
+      
+      - name: Checkout galileo-map.github.io repository
+        uses: actions/checkout@v4
+        with:
+          repository: galileo-map/galileo-map.github.io
+          path: galileo-map.github.io
+          token: ${{ secrets.GH_PAGES_DOCS }}
+      
+      - name: Install mdBook
+        run: |
+          mkdir -p ~/bin
+          curl -sSL https://github.com/rust-lang/mdBook/releases/download/v0.4.40/mdbook-v0.4.40-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C ~/bin
+          echo "$HOME/bin" >> $GITHUB_PATH
+      
+      - name: Build documentation
+        run: |
+          cd galileo-docs
+          mdbook build
+      
+      - name: Publish nightly documentation
+        run: |
+          cd galileo-map.github.io
+          rm -rf docs/nightly
+          mkdir -p docs
+          cp -r ../galileo-docs/book docs/nightly
+      
+      - name: Commit and push changes
+        run: |
+          cd galileo-map.github.io
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add docs/nightly
+          git commit -m "Update documentation (nightly) - $(date +'%Y-%m-%d %H:%M:%S')" || echo "No changes to commit"
+          git push

@@ -1,0 +1,16 @@
+[book]
+title = "Galileo Documentation"
+authors = ["Maxim"]
+language = "en"
+description = "Documentation for the Galileo project"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+additional-css = ["theme/version-selector.css"]
+additional-js = []
+git-repository-url = "https://github.com/galileo-map/galileo"
+no-section-label = false
